@@ -1,145 +1,193 @@
 <!DOCTYPE html>
-<html lang="ro" dir="ltr">
+<html lang="ro">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lista comenzi</title>
+<title>Comenzi Producție</title>
+<meta name="theme-color" content="#261100">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Producție">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#1d2330;--mut:#6b7280;--bd:#e2e5ea;--ok:#16a34a;--okbg:#dcfce7;--pr:#ea580c;--prbg:#fff1e6;--ac:#2563eb}
-@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--tx:#e8ebf0;--mut:#9aa3b2;--bd:#2b323e;--okbg:#14351f;--prbg:#3a2412}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 12px;z-index:5}
-.row{display:flex;gap:8px;align-items:center}
-.seg{display:flex;flex:1;background:var(--bg);border-radius:10px;padding:3px}
-.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 4px;border-radius:8px;font:inherit;font-size:14px}
-.seg button.on{background:var(--ac);color:#fff}
-.hint{font-size:12px;color:var(--mut);margin:8px 2px 0}
-main{padding:12px;display:grid;gap:8px;max-width:720px;margin:auto}
-.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none}
-.it .t{flex:1}
-.it .b{font-weight:700;font-size:16px}
-.it .c{color:var(--mut);font-size:14px;margin-top:3px}
-.tag{font-size:12px;padding:3px 8px;border-radius:20px;white-space:nowrap}
-.it.prio{border-color:var(--pr);background:var(--prbg)}
-.it.prio .tag{background:var(--pr);color:#fff}
-.it.done{border-color:var(--ok);background:var(--okbg)}
-.it.done .tag{background:var(--ok);color:#fff}
-.it.done .b{text-decoration:line-through;opacity:.7}
-.msg{text-align:center;color:var(--mut);padding:30px}
-#st{font-size:12px;color:var(--mut)}
-#mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
-#mod.on{display:flex}
-#mod .bx{background:var(--card);border-radius:16px;padding:20px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#mod .q{font-size:16px;line-height:1.5;margin-bottom:6px}
-#mod .n{font-weight:700;margin-bottom:16px;word-break:break-word}
-#mod .bt{display:flex;gap:8px}
-#mod button{flex:1;border:0;border-radius:10px;padding:13px 6px;font:inherit;font-size:15px}
-#mod .no{background:var(--bg);color:var(--tx)}
-#mod .yes{background:var(--ok);color:#fff}
-#mod .yes.undo{background:var(--pr)}
+:root{
+  color-scheme:dark;
+  --paper:#1c0d02; --card:#2a1708; --field:#1a0b01; --hdr:#261100;
+  --ink:#f4e8d0; --mute:#bda078; --line:#4d3219; --brand:#e8b04c; --brand-ink:#2a1403;
+  --ok:#6fcf9c; --ok-bg:#17382a; --bad:#f0907a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+body.big{font-size:22px}
+header{position:sticky;top:0;z-index:5;background:var(--hdr);border-bottom:1px solid #e8b04c66;
+  padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;color:var(--brand);flex:1}
+header button{background:transparent;color:var(--brand);border:1px solid #e8b04c88;border-radius:8px;
+  padding:8px 12px;font:inherit;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:#777}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.off{background:var(--bad)}
+#panel{background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:grid;gap:8px}
+#panel.hide,.hide{display:none}
+input,select{width:100%;padding:11px;font:inherit;font-size:16px;border:1px solid var(--line);
+  border-radius:8px;background:var(--field);color:var(--ink)}
+.btn{background:#3d2713;color:var(--ink);border:0;border-radius:8px;padding:11px;font:inherit;font-size:15px}
+.btn.danger{background:#43201a;color:var(--bad)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.chk input{width:auto}
+#chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0;font-size:14px;color:var(--mute)}
+.chip{background:var(--field);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.chip.p{border-color:var(--brand);color:var(--brand)}
+.chip.g{border-color:var(--ok);color:var(--ok)}
+main{padding:10px 14px 40px;display:grid;gap:8px;max-width:900px;margin:0 auto}
+.card{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);
+  border-inline-start:6px solid #7a5a30;border-radius:12px;overflow:hidden;user-select:none}
+.card .t{flex:1;padding:14px;overflow-wrap:anywhere}
+.card.prio{border-color:var(--brand);border-inline-start-color:var(--brand)}
+.card.done{background:var(--ok-bg);border-color:var(--ok);border-inline-start-color:var(--ok);color:#bff0d6}
+.card.done .t::before{content:"✓ ";font-weight:800;color:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--brand);
+  color:var(--brand-ink);border-radius:5px;padding:0 6px;margin-bottom:4px}
+.star{flex:0 0 58px;border:0;border-inline-start:1px solid var(--line);background:transparent;
+  color:#6b5236;font-size:28px;padding:0}
+.star.on{color:var(--brand)}
+.card.done .star{opacity:.35}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#8e3320;color:#fff;
+  padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
 <header>
-  <div class="row">
-    <div class="seg" id="role">
-      <button data-r="prod" class="on">🏭 Producție</button>
-      <button data-r="pack">📦 Ambalare</button>
-    </div>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <div class="seg" id="flt">
-      <button data-f="todo" class="on">Nefinalizate</button>
-      <button data-f="done">Finalizate</button>
-      <button data-f="all">Toate</button>
-    </div>
-  </div>
-  <div class="hint" id="hint"></div>
+  <button id="menuBtn">☰ Meniu</button>
+  <h1>Comenzi Producție</h1>
+  <span id="live" class="dot" title="Conexiune"></span>
 </header>
-<main id="list"><div class="msg">Se încarcă...</div></main>
-<div id="mod"><div class="bx"><div class="q" id="mq"></div><div class="n" id="mn"></div>
-<div class="bt"><button class="no" id="mno">Anulează</button><button class="yes" id="myes">Da</button></div></div></div>
+
+<section id="panel" class="hide">
+  <input id="q" type="search" placeholder="Caută comandă…">
+  <select id="st">
+    <option value="all">Toate</option>
+    <option value="todo">De făcut</option>
+    <option value="prio">Prioritare</option>
+    <option value="done">Gata</option>
+  </select>
+  <label class="chk"><input id="bigChk" type="checkbox"> Text mare</label>
+  <button class="btn" id="refreshBtn">Actualizează acum</button>
+  <button class="btn danger" id="clearBtn">Șterge toate bifele (gata)</button>
+</section>
+
+<div id="chips"></div>
+<main id="list"></main>
+<div id="toast"></div>
+
 <script>
-// آدرس Web App که از Google Apps Script گرفتی را اینجا بگذار
-const API = 'https://script.google.com/macros/s/AKfycbzXudHeI2MSBAdU0tmScbltMsZenQF5Z56E88x_5CpL-3uYUAQ3kma3BlpeQUdcwZs/exec';
+// ====== Lipiți aici adresa /exec a aplicației web Apps Script ======
+const API_URL = 'PUNE_AICI_ADRESA_EXEC';
+const POLL_MS = 4000;
 
-let rows = [], role = 'prod', flt = 'todo', busy = 0;
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let items = [], pending = 0, lastSig = '';
+const F = { q: '', st: 'all' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let loading=false, last='';
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('show'), 2500);
+}
+function setLive(ok){ $('live').className = 'dot ' + (ok ? 'on' : 'off'); }
+
+/* ---------- rețea ---------- */
 async function load(){
-  if (busy || loading || document.hidden) return;
-  loading=true;
+  if (pending > 0 || API_URL.startsWith('PUNE')) return;
   try{
-    const r = await fetch(API + '?app=productie&t=' + Date.now()); const j = await r.json();
-    if (j.ok && !busy){ const k=JSON.stringify(j.rows); if(k!==last){ last=k; rows=j.rows; render(); } }
-  }catch(e){ if(!rows.length) $('#list').innerHTML = '<div class="msg">Eroare de conexiune. Verifică adresa API.</div>'; }
-  loading=false;
+    const r = await fetch(API_URL + '?t=' + Date.now());
+    const j = await r.json();
+    if (!j.ok) throw 0;
+    if (pending > 0) return;
+    apply(j.items); setLive(true);
+  }catch(e){ setLive(false); }
+}
+async function post(body){
+  pending++;
+  let j = null;
+  try{
+    const r = await fetch(API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)
+    });
+    j = await r.json();
+    if (!j.ok) j = null;
+  }catch(e){ j = null; }
+  pending--;
+  if (j){ if (pending === 0) apply(j.items); setLive(true); }
+  else { setLive(false); toast('Eroare de conexiune'); if (pending === 0) load(); }
+}
+function apply(arr){
+  const s = JSON.stringify(arr);
+  if (s !== lastSig){ lastSig = s; items = arr; render(); }
 }
 
+/* ---------- acțiuni ---------- */
+function toggle(key, field){
+  const x = items.find(i => i.key === key); if (!x) return;
+  x[field] = !x[field];
+  render();
+  post({ action:'set', key, field, value: x[field] });
+}
+
+/* ---------- afișare ---------- */
+function visible(){
+  const q = F.q.trim().toLowerCase();
+  const list = items.filter(x =>
+    (!q || x.text.toLowerCase().includes(q)) &&
+    (F.st === 'all' ||
+     (F.st === 'todo' && !x.done) ||
+     (F.st === 'prio' && x.prio && !x.done) ||
+     (F.st === 'done' && x.done)));
+  const rank = x => x.done ? 2 : (x.prio ? 0 : 1);
+  return list.map((x,i)=>[x,i]).sort((a,b)=>rank(a[0])-rank(b[0]) || a[1]-b[1]).map(p=>p[0]);
+}
 function render(){
-  $('#hint').textContent = role === 'prod'
-    ? 'Apasă pe comandă ca să o marchezi ca finalizată (verde). Comenzile portocalii se produc primele.'
-    : 'Apasă pe comanda de care ai nevoie urgent ca să devină prioritate de producție.';
-  let v = rows.slice();
-  if (flt === 'todo') v = v.filter(x => !x.done);
-  if (flt === 'done') v = v.filter(x => x.done);
-  v.sort((a,b) => (a.done - b.done) || (b.prio - a.prio) || (a.row - b.row));
-  $('#list').innerHTML = v.length ? v.map(x => `
-    <div class="it ${x.done?'done':''} ${x.prio&&!x.done?'prio':''}" data-row="${x.row}">
-      <div class="t"><div class="b">${esc(x.b)}</div><div class="c">${esc(x.c)}</div></div>
-      ${x.done ? '<span class="tag">✓ Finalizat</span>' : x.prio ? '<span class="tag">★ Prioritate</span>' : ''}
-    </div>`).join('') : '<div class="msg">Nicio comandă</div>';
+  const todo = items.filter(x=>!x.done).length;
+  const prio = items.filter(x=>x.prio && !x.done).length;
+  const done = items.filter(x=>x.done).length;
+  $('chips').innerHTML =
+    `<span class="chip">${todo} de făcut</span>` +
+    (prio ? `<span class="chip p">★ ${prio} prioritare</span>` : '') +
+    `<span class="chip g">✓ ${done} gata</span>`;
+  const list = visible();
+  $('list').innerHTML = list.length ? list.map(x => `
+    <div class="card ${x.done?'done':''} ${x.prio&&!x.done?'prio':''}" data-k="${esc(x.key)}">
+      <div class="t">${x.prio&&!x.done?'<span class="tag">PRIORITATE</span><br>':''}${esc(x.text)}</div>
+      <button class="star ${x.prio?'on':''}" data-star="1" aria-label="Prioritate">${x.prio?'★':'☆'}</button>
+    </div>`).join('')
+    : `<div class="empty">Nicio comandă.</div>`;
 }
 
-async function send(payload){
-  busy++;
-  try{ await fetch(API, {method:'POST', body: JSON.stringify(Object.assign({app:'productie'}, payload))}); }
-  catch(e){ alert('Nu s-a salvat, încearcă din nou'); }
-  busy--; last=''; load();
-}
-
-$('#list').addEventListener('click', e => {
-  const el = e.target.closest('.it'); if (!el) return;
-  const x = rows.find(r => r.row == el.dataset.row); if (!x) return;
-  if (role === 'prod'){
-    askConfirm(x);
-    return;
-  } else {
-    if (x.done) return;
-    x.prio = !x.prio;
-    send({action:'prio', row:x.row, value:x.prio});
-  }
-  render();
+/* ---------- evenimente ---------- */
+$('list').addEventListener('click', e => {
+  const card = e.target.closest('.card'); if (!card) return;
+  toggle(card.dataset.k, e.target.closest('[data-star]') ? 'prio' : 'done');
 });
-$('#role').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return;
-  role=b.dataset.r; [...$('#role').children].forEach(k=>k.classList.toggle('on',k===b)); render(); });
-$('#flt').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return;
-  flt=b.dataset.f; [...$('#flt').children].forEach(k=>k.classList.toggle('on',k===b)); render(); });
+$('menuBtn').onclick = () => $('panel').classList.toggle('hide');
+$('q').oninput = e => { F.q = e.target.value; render(); };
+$('st').onchange = e => { F.st = e.target.value; render(); };
+$('refreshBtn').onclick = () => { load(); toast('Actualizat'); };
+$('clearBtn').onclick = () => {
+  if (!confirm('Ștergeți toate bifele „gata”?')) return;
+  items.forEach(x => x.done = false); render();
+  post({ action:'clearDone' });
+};
+$('bigChk').onchange = e => {
+  document.body.classList.toggle('big', e.target.checked);
+  localStorage.setItem('tolid_big', e.target.checked ? '1' : '');
+};
+if (localStorage.getItem('tolid_big')){ $('bigChk').checked = true; document.body.classList.add('big'); }
 
-let pending=null;
-function askConfirm(x){
-  pending=x;
-  $('#mq').textContent = x.done ? 'Anulezi statusul „finalizat" pentru comanda:' : 'Confirmi că această comandă este finalizată (produsă)?';
-  $('#mn').textContent = x.b + (x.c ? ' — ' + x.c : '');
-  const y=$('#myes'); y.textContent = x.done ? 'Da, anulează' : 'Da, finalizat'; y.className = 'yes' + (x.done ? ' undo' : '');
-  $('#mod').classList.add('on');
-}
-function closeConfirm(){ pending=null; $('#mod').classList.remove('on'); }
-$('#mno').addEventListener('click', closeConfirm);
-$('#mod').addEventListener('click', e => { if (e.target.id==='mod') closeConfirm(); });
-$('#myes').addEventListener('click', () => {
-  const x=pending; closeConfirm(); if(!x) return;
-  x.done = !x.done;
-  send({action:'done', row:x.row, value:x.done});
-  if (x.done && x.prio){ x.prio=false; send({action:'prio', row:x.row, value:false}); }
-  render();
-});
-
-load(); setInterval(load, 2000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) load(); });
+/* ---------- actualizare automată ---------- */
+setInterval(() => { if (!document.hidden) load(); }, POLL_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+render();
+load();
 </script>
 </body>
 </html>
