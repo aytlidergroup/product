@@ -28,6 +28,16 @@ main{padding:12px;display:grid;gap:8px;max-width:720px;margin:auto}
 .it.done .b{text-decoration:line-through;opacity:.7}
 .msg{text-align:center;color:var(--mut);padding:30px}
 #st{font-size:12px;color:var(--mut)}
+#mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#mod.on{display:flex}
+#mod .bx{background:var(--card);border-radius:16px;padding:20px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#mod .q{font-size:16px;line-height:1.5;margin-bottom:6px}
+#mod .n{font-weight:700;margin-bottom:16px;word-break:break-word}
+#mod .bt{display:flex;gap:8px}
+#mod button{flex:1;border:0;border-radius:10px;padding:13px 6px;font:inherit;font-size:15px}
+#mod .no{background:var(--bg);color:var(--tx)}
+#mod .yes{background:var(--ok);color:#fff}
+#mod .yes.undo{background:var(--pr)}
 </style>
 </head>
 <body>
@@ -48,9 +58,11 @@ main{padding:12px;display:grid;gap:8px;max-width:720px;margin:auto}
   <div class="hint" id="hint"></div>
 </header>
 <main id="list"><div class="msg">Se încarcă...</div></main>
+<div id="mod"><div class="bx"><div class="q" id="mq"></div><div class="n" id="mn"></div>
+<div class="bt"><button class="no" id="mno">Anulează</button><button class="yes" id="myes">Da</button></div></div></div>
 <script>
 // آدرس Web App که از Google Apps Script گرفتی را اینجا بگذار
-const API = 'https://script.google.com/macros/s/AKfycbwE_NytLb7e3O0i_rplOOHSgwpbc6aq1KcDV9UhIP2yl8QwUUE3a9fWXJ5g0BUhzrO9sA/exec';
+const API = 'PASTE_YOUR_WEB_APP_URL_HERE';
 
 let rows = [], role = 'prod', flt = 'todo', busy = 0;
 const $ = s => document.querySelector(s);
@@ -93,9 +105,8 @@ $('#list').addEventListener('click', e => {
   const el = e.target.closest('.it'); if (!el) return;
   const x = rows.find(r => r.row == el.dataset.row); if (!x) return;
   if (role === 'prod'){
-    x.done = !x.done; if (x.done) x.prio = false;
-    send({action:'done', row:x.row, value:x.done});
-    if (x.done) send({action:'prio', row:x.row, value:false});
+    askConfirm(x);
+    return;
   } else {
     if (x.done) return;
     x.prio = !x.prio;
@@ -107,6 +118,25 @@ $('#role').addEventListener('click', e => { const b=e.target.closest('button'); 
   role=b.dataset.r; [...$('#role').children].forEach(k=>k.classList.toggle('on',k===b)); render(); });
 $('#flt').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return;
   flt=b.dataset.f; [...$('#flt').children].forEach(k=>k.classList.toggle('on',k===b)); render(); });
+
+let pending=null;
+function askConfirm(x){
+  pending=x;
+  $('#mq').textContent = x.done ? 'Anulezi statusul „finalizat" pentru comanda:' : 'Confirmi că această comandă este finalizată (produsă)?';
+  $('#mn').textContent = x.b + (x.c ? ' — ' + x.c : '');
+  const y=$('#myes'); y.textContent = x.done ? 'Da, anulează' : 'Da, finalizat'; y.className = 'yes' + (x.done ? ' undo' : '');
+  $('#mod').classList.add('on');
+}
+function closeConfirm(){ pending=null; $('#mod').classList.remove('on'); }
+$('#mno').addEventListener('click', closeConfirm);
+$('#mod').addEventListener('click', e => { if (e.target.id==='mod') closeConfirm(); });
+$('#myes').addEventListener('click', () => {
+  const x=pending; closeConfirm(); if(!x) return;
+  x.done = !x.done;
+  send({action:'done', row:x.row, value:x.done});
+  if (x.done && x.prio){ x.prio=false; send({action:'prio', row:x.row, value:false}); }
+  render();
+});
 
 load(); setInterval(load, 2000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) load(); });
